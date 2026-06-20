@@ -1,10 +1,11 @@
-# [Project name]
+# TikTok Agent Dashboard
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A TikTok Engagement & Messaging AI Agent dashboard — manages incoming comments and DMs, classifies user intent automatically, and generates structured JSON reply actions ready for TikTok API execution.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
+- `pnpm --filter @workspace/tiktok-agent run dev` — run the frontend (port assigned automatically)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -19,18 +20,31 @@ _Replace the heading above with the project's name, and this line with one sente
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Frontend: React + Vite, TanStack Query, wouter, Recharts, Tailwind CSS
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — OpenAPI contract (source of truth)
+- `lib/db/src/schema/` — Drizzle DB schema (account, comments, messages, actions tables)
+- `artifacts/api-server/src/routes/` — Express route handlers per domain
+- `artifacts/api-server/src/lib/intentEngine.ts` — intent classification + reply generation logic
+- `artifacts/tiktok-agent/src/` — React frontend
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Intent classification is done server-side using keyword matching (buying, question, negative, viral, engagement) — confidence scores reflect match strength
+- Reply generation picks from curated Egyptian Arabic response variants per intent
+- AgentAction entities store the full JSON output (actionType, publicReply, sendDm, dmMessage, intent, confidence) — mirrors TikTok API payload format
+- Account config is singleton (one row in account table, upserted on first GET)
+- Stats endpoint aggregates live from DB with hourly activity for the past 24h
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Dashboard** — Mission Control view with stats, intent breakdown chart, and recent pending comments
+- **Comments** — Full inbox with intent/status filtering, generate AI reply, mark handled, simulate incoming comments
+- **DMs** — Direct message inbox with reply generation and status tracking
+- **Actions Log** — Immutable log of all generated agent actions with full JSON payloads
+- **Settings** — Configure account name, niche, tone (friendly/sales/luxury/educational/casual), language, FAQ, and conversion goal
 
 ## User preferences
 
@@ -38,7 +52,8 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- After changing `lib/db/src/schema/`, run `pnpm run typecheck:libs` before running the API server typecheck — otherwise the API routes won't see the new exports
+- After any OpenAPI spec change, run codegen before touching routes or frontend
 
 ## Pointers
 

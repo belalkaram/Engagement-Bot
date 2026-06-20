@@ -3,13 +3,24 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: TikTok Engagement & Messaging AI Agent API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: account
+    description: Account configuration
+  - name: comments
+    description: TikTok comment management
+  - name: messages
+    description: Direct message management
+  - name: actions
+    description: Generated agent actions log
+  - name: stats
+    description: Engagement statistics
+
 paths:
   /healthz:
     get:
@@ -24,6 +35,248 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /account:
+    get:
+      operationId: getAccount
+      tags: [account]
+      summary: Get account configuration
+      responses:
+        "200":
+          description: Account config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+    put:
+      operationId: updateAccount
+      tags: [account]
+      summary: Update account configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountInput"
+      responses:
+        "200":
+          description: Updated account config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+
+  /comments:
+    get:
+      operationId: listComments
+      tags: [comments]
+      summary: List all incoming comments
+      parameters:
+        - name: intent
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of comments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Comment"
+    post:
+      operationId: createComment
+      tags: [comments]
+      summary: Add an incoming comment (simulate API event)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentInput"
+      responses:
+        "201":
+          description: Created comment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+
+  /comments/{id}:
+    get:
+      operationId: getComment
+      tags: [comments]
+      summary: Get comment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Comment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+        "404":
+          description: Not found
+
+  /comments/{id}/generate:
+    post:
+      operationId: generateCommentReply
+      tags: [comments]
+      summary: Classify comment intent and generate reply action
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Generated agent action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentAction"
+        "404":
+          description: Not found
+
+  /comments/{id}/handle:
+    post:
+      operationId: markCommentHandled
+      tags: [comments]
+      summary: Mark comment as handled
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated comment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+        "404":
+          description: Not found
+
+  /messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List all DM conversations
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DirectMessage"
+    post:
+      operationId: createMessage
+      tags: [messages]
+      summary: Add an incoming DM (simulate API event)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DirectMessageInput"
+      responses:
+        "201":
+          description: Created message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectMessage"
+
+  /messages/{id}:
+    get:
+      operationId: getMessage
+      tags: [messages]
+      summary: Get DM conversation by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectMessage"
+        "404":
+          description: Not found
+
+  /messages/{id}/reply:
+    post:
+      operationId: generateDmReply
+      tags: [messages]
+      summary: Generate a DM reply action
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Generated agent action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentAction"
+        "404":
+          description: Not found
+
+  /actions:
+    get:
+      operationId: listActions
+      tags: [actions]
+      summary: List all generated agent actions
+      responses:
+        "200":
+          description: List of agent actions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgentAction"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get engagement statistics and summary
+      responses:
+        "200":
+          description: Engagement stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +287,212 @@ components:
       required:
         - status
 
+    Account:
+      type: object
+      required: [id, accountName, niche, tone, language, businessInfo, faqData, conversionGoal, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        accountName:
+          type: string
+        niche:
+          type: string
+        tone:
+          type: string
+          enum: [friendly, sales, luxury, educational, casual]
+        language:
+          type: string
+        businessInfo:
+          type: string
+        faqData:
+          type: string
+        conversionGoal:
+          type: string
+          enum: [sales, leads, engagement, support]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    AccountInput:
+      type: object
+      required: [accountName, niche, tone, language, businessInfo, faqData, conversionGoal]
+      properties:
+        accountName:
+          type: string
+        niche:
+          type: string
+        tone:
+          type: string
+          enum: [friendly, sales, luxury, educational, casual]
+        language:
+          type: string
+        businessInfo:
+          type: string
+        faqData:
+          type: string
+        conversionGoal:
+          type: string
+          enum: [sales, leads, engagement, support]
+
+    Comment:
+      type: object
+      required: [id, videoId, userId, username, text, intent, confidence, status, createdAt]
+      properties:
+        id:
+          type: integer
+        videoId:
+          type: string
+        userId:
+          type: string
+        username:
+          type: string
+        text:
+          type: string
+        intent:
+          type: string
+          enum: [engagement, question, buying, negative, viral, unknown]
+        confidence:
+          type: number
+        status:
+          type: string
+          enum: [pending, handled, ignored]
+        publicReply:
+          type: ["string", "null"]
+        dmTriggered:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    CommentInput:
+      type: object
+      required: [videoId, userId, username, text]
+      properties:
+        videoId:
+          type: string
+        userId:
+          type: string
+        username:
+          type: string
+        text:
+          type: string
+
+    DirectMessage:
+      type: object
+      required: [id, userId, username, text, intent, confidence, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        username:
+          type: string
+        text:
+          type: string
+        intent:
+          type: string
+          enum: [buying, question, support, unknown]
+        confidence:
+          type: number
+        status:
+          type: string
+          enum: [pending, replied, ignored]
+        replyText:
+          type: ["string", "null"]
+        fromCommentId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    DirectMessageInput:
+      type: object
+      required: [userId, username, text]
+      properties:
+        userId:
+          type: string
+        username:
+          type: string
+        text:
+          type: string
+        fromCommentId:
+          type: ["integer", "null"]
+
+    AgentAction:
+      type: object
+      required: [id, actionType, userId, intent, confidence, sendDm, createdAt]
+      properties:
+        id:
+          type: integer
+        actionType:
+          type: string
+          enum: [comment_reply, send_dm, none]
+        commentId:
+          type: ["integer", "null"]
+        messageId:
+          type: ["integer", "null"]
+        userId:
+          type: string
+        username:
+          type: string
+        publicReply:
+          type: ["string", "null"]
+        sendDm:
+          type: boolean
+        dmMessage:
+          type: ["string", "null"]
+        intent:
+          type: string
+          enum: [engagement, question, buying, support, negative, unknown]
+        confidence:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+
+    Stats:
+      type: object
+      required: [totalComments, totalMessages, totalActions, pendingComments, pendingMessages, intentBreakdown, conversionRate, dmTriggerRate, todayActivity]
+      properties:
+        totalComments:
+          type: integer
+        totalMessages:
+          type: integer
+        totalActions:
+          type: integer
+        pendingComments:
+          type: integer
+        pendingMessages:
+          type: integer
+        intentBreakdown:
+          type: object
+          properties:
+            engagement: { type: integer }
+            question: { type: integer }
+            buying: { type: integer }
+            negative: { type: integer }
+            viral: { type: integer }
+            unknown: { type: integer }
+          required: [engagement, question, buying, negative, viral, unknown]
+        conversionRate:
+          type: number
+        dmTriggerRate:
+          type: number
+        todayActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/HourlyActivity"
+
+    HourlyActivity:
+      type: object
+      required: [hour, comments, messages]
+      properties:
+        hour:
+          type: string
+        comments:
+          type: integer
+        messages:
+          type: integer
