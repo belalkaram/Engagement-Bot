@@ -44,7 +44,7 @@ router.post("/comments", async (req, res): Promise<void> => {
     intent,
     confidence,
     status: "pending",
-    dmTriggered: false,
+    dmTriggered: intent === "buying" || intent === "negative",
   }).returning();
   res.status(201).json(GetCommentResponse.parse(comment));
 });

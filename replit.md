@@ -10,6 +10,9 @@ A TikTok Engagement & Messaging AI Agent dashboard — manages incoming comments
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
+- `pnpm run test` — run all tests across the workspace
+- `pnpm --filter @workspace/api-server run test` — run API server tests only
+- `pnpm --filter @workspace/api-server run test:coverage` — run tests with coverage report
 - Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
